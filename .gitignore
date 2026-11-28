@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+backend/app.db
+node_modules/
+dist/
+.vscode/

@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+python-multipart
+akshare
+pandas
+sass
+apscheduler
+requests
