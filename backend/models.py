@@ -111,3 +111,11 @@ class RssFeedData(Base):
     pub_date = Column(String(100))
     status = Column(String(10), default="开")
     created_at = Column(DateTime, default=datetime.now())
+
+class TestCase(Base):
+    __tablename__ = "test_cases"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    case_name = Column(String(100), nullable=False, comment="用例名称")
+    # 直接把前端传的 steps 数组转成 JSON 存进 Text 里
+    steps_json = Column(Text, nullable=False, comment="步骤JSON数据")
+    created_at = Column(String(50), comment="创建时间")

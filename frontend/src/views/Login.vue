@@ -73,7 +73,7 @@ async function submit() {
 
   try {
     if (isLogin.value) {
-      const res: any = await api.post("/auth/login", form)
+      const res = await api.login(form)
       localStorage.setItem("token", res.data.token)
       
       ElMessage.success("登录成功")
@@ -82,7 +82,7 @@ async function submit() {
         else router.push("/h5/home")
       }, 500)
     } else {
-      await api.post("/auth/register", form)
+      await api.register(form)
       ElMessage.success("注册成功，请登录")
       isLogin.value = true
       loading.value = false
@@ -94,13 +94,13 @@ async function submit() {
 </script>
 
 <style scoped>
+/* 样式部分完全保持你的原样，不需要改动 */
 .login-container {
   display: flex;
   height: 100vh;
   overflow: hidden;
 }
 
-/* 左侧动效背景 */
 .left-banner {
   flex: 1;
   background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop');
@@ -112,18 +112,16 @@ async function submit() {
   align-items: center;
 }
 
-/* 遮罩层：为了让白色的文字在复杂的背景图上依然清晰可见 */
 .banner-mask {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(29, 43, 66, 0.6); /* 深蓝色半透明遮罩 */
+  background: rgba(29, 43, 66, 0.6);
   z-index: 1;
 }
 
-/* 文字内容层 */
 .banner-content {
   position: relative;
   z-index: 2;
@@ -179,7 +177,6 @@ async function submit() {
   text-decoration: underline;
 }
 
-/* 炫酷流光按钮 */
 .glow-btn {
   background: linear-gradient(90deg, #409EFF, #1d2b42, #409EFF);
   background-size: 200% auto;
@@ -199,7 +196,6 @@ async function submit() {
   box-shadow: 0 4px 15px rgba(64, 158, 255, 0.4);
 }
 
-/* 适配移动端屏幕 */
 @media (max-width: 768px) {
   .left-banner {
     display: none;

@@ -94,26 +94,14 @@ const runningCmdId = ref("")
 const globalArgs = ref("")
 
 const scriptGroups = ref([
-  { 
-    title: "system (系统环境)", 
-    tasks: [{ key: "edge_port", name: "启动调试浏览器", path: "D:\\Fly\\python\\robotization\\edge_port.py", btnType: "primary" }] 
-  },
-  { 
-    title: "wechat (腾讯)", 
-    tasks: [{ key: "wechat", name: "微信视频号", path: "D:\\Fly\\python\\robotization\\wechat\\wechat.py", btnType: "success" }] 
-  },
-  { 
-    title: "touTiao (头条自动化)", 
-    tasks: [
+  { title: "system (系统环境)", tasks: [{ key: "edge_port", name: "启动调试浏览器", path: "D:\\Fly\\python\\robotization\\edge_port.py", btnType: "primary" }] },
+  { title: "wechat (腾讯)", tasks: [{ key: "wechat", name: "微信视频号", path: "D:\\Fly\\python\\robotization\\wechat\\wechat.py", btnType: "success" }] },
+  { title: "touTiao (头条自动化)", tasks: [
       { key: "image", name: "批量生成封面", path: "D:\\Fly\\python\\robotization\\toutiao\\image.py", btnType: "success" },
       { key: "news", name: "自动化上传头条", path: "D:\\Fly\\python\\robotization\\toutiao\\news.py", btnType: "warning" },
       { key: "delete", name: "自动化删除头条", path: "D:\\Fly\\python\\robotization\\toutiao\\delete.py", btnType: "warning" }
-    ]
-  },
-  { 
-    title: "stock (股票)", 
-    tasks: [{ key: "gupiao", name: "股票数据", path: "D:\\Fly\\python\\robotization\\stock\\gupiao.py", btnType: "success" }] 
-  }
+  ]},
+  { title: "stock (股票)", tasks: [{ key: "gupiao", name: "股票数据", path: "D:\\Fly\\python\\robotization\\stock\\gupiao.py", btnType: "success" }] }
 ])
 
 const pyDialog = ref(false)
@@ -140,7 +128,7 @@ function savePyAdd() {
 async function runScript(task: any) {
   runningKey.value = task.key
   try {
-    const res: any = await api.post("/admin/automation/run", { script_path: task.path, args: globalArgs.value })
+    const res = await api.runAutomation({ script_path: task.path, args: globalArgs.value })
     ElMessage.success(res.msg)
   } catch { ElMessage.error("启动失败") } 
   finally { runningKey.value = "" }
@@ -150,20 +138,14 @@ async function stopAllPython() {
   const allTasks: any[] = []
   scriptGroups.value.forEach(g => g.tasks.forEach(t => allTasks.push(t)))
   for (const task of allTasks) {
-    try { await api.post("/admin/automation/stop", { script_path: task.path }) } catch (e) {}
+    try { await api.stopAutomation({ script_path: task.path }) } catch (e) {}
   }
   ElMessage.success("已尝试停止全部 Python 任务")
 }
 
-// ================= 右侧数据 =================
 const cmdTasks = ref<any[]>([
-  {
-    id: "cmd_1",
-    name: "m3u8下载",
-    work_dir: "C:\\Users\\chameleon\\AppData\\Local\\Microsoft\\WinGet\\Packages\\nilaoda.N_m3u8DL-RE_Microsoft.Winget.Source_8wekyb3d8bbwe",
-    command: 'N_m3u8DL-RE.exe {{链接}} --thread-count 16 --save-dir "D:/Fly" --save-name {{名称}}.mp4',
-    varValues: {}
-  }
+  { id: "cmd_1", name: "m3u8下载", work_dir: "C:\\Users\\chameleon\\AppData\\Local\\Microsoft\\WinGet\\Packages\\nilaoda.N_m3u8DL-RE_Microsoft.Winget.Source_8wekyb3d8bbwe", command: 'N_m3u8DL-RE.exe {{链接}} --thread-count 16 --save-dir "D:/Fly" --save-name {{名称}}.mp4', varValues: {} },
+  { id: "cmd_2", name: "appium", work_dir: "C:\\Users\\chameleon>e", command: 'appium', varValues: {} }
 ])
 
 const cmdDialog = ref(false)
@@ -188,12 +170,8 @@ function getTaskVars(command: string) {
   const matches = command.match(/\{\{(.*?)\}\}/g) || []
   matches.forEach((m: string) => {
     const inner = m.replace(/[{}]/g, "").trim()
-    if (inner) {
-      vars.push({ key: inner, label: inner })
-    } else {
-      emptyCount++
-      vars.push({ key: `__empty_${emptyCount}`, label: `变量${emptyCount}` })
-    }
+    if (inner) vars.push({ key: inner, label: inner })
+    else { emptyCount++; vars.push({ key: `__empty_${emptyCount}`, label: `变量${emptyCount}` }) }
   })
   return vars
 }
@@ -221,11 +199,7 @@ async function runCmd(task: any) {
 
   runningCmdId.value = task.id
   try {
-    const res: any = await api.post("/admin/automation/run", {
-      work_dir: task.work_dir,
-      command: command,
-      task_id: task.id
-    })
+    const res = await api.runAutomation({ work_dir: task.work_dir, command: command, task_id: task.id })
     ElMessage.success(res.msg)
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.detail || "启动失败")
